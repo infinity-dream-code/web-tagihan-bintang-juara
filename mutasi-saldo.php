@@ -32,6 +32,12 @@ if (!is_array($input)) {
 
 $rawVa = preg_replace('/\D+/', '', (string) ($input['va'] ?? $input['nocust'] ?? ''));
 $custidIn = $input['custid'] ?? $input['CUSTID'] ?? null;
+if ($custidIn !== null && $custidIn !== '') {
+    $custidIn = preg_replace('/\D+/', '', (string) $custidIn);
+    if ($custidIn === '') {
+        $custidIn = null;
+    }
+}
 
 try {
     $db = (new Database())->getConnection();
@@ -64,26 +70,6 @@ if ($trimmed === '') {
 }
 $padded = str_pad($trimmed, 10, '0', STR_PAD_LEFT);
 
-$custid = $custidIn;
-$nocust = $trimmed;
-if (!$custid) {
-    $stmt = $db->prepare("
-        SELECT c.CUSTID AS id, c.NOCUST AS no_cust
-        FROM scctcust c
-        WHERE TRIM(c.NOCUST) = ?
-           OR TRIM(c.NUM2ND) = ?
-           OR TRIM(LEADING '0' FROM TRIM(c.NOCUST)) = ?
-           OR CAST(TRIM(c.NOCUST) AS UNSIGNED) = ?
-        LIMIT 1
-    ");
-    $stmt->execute([$trimmed, $trimmed, $trimmed, (int) $trimmed]);
-    $siswa = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($siswa) {
-        $custid = $siswa['id'];
-        $nocust = $siswa['no_cust'];
-    }
-}
-
 function mutasi_fetch($db, $sql, $params)
 {
     try {
@@ -95,26 +81,98 @@ function mutasi_fetch($db, $sql, $params)
     }
 }
 
-$order = ' ORDER BY t.TRXDATE DESC LIMIT 200';
-$selectMin = 'SELECT t.TRXDATE, t.METODE, t.DEBET, t.KREDIT, t.NOREFF, t.TRANSNO FROM sccttran t';
-$selectFull = 'SELECT t.TRXDATE, t.METODE, t.DEBET, t.KREDIT, t.NOREFF, t.TRANSNO, t.BILLTARGET FROM sccttran t';
+function mutasi_find_siswa($db, array $candidates)
+{
+    $sql = "
+        SELECT c.CUSTID AS id, c.NOCUST AS no_cust
+        FROM scctcust c
+        WHERE TRIM(c.NOCUST) = ?
+           OR TRIM(c.NUM2ND) = ?
+           OR TRIM(LEADING '0' FROM TRIM(c.NOCUST)) = ?
+           OR TRIM(LEADING '0' FROM TRIM(c.NUM2ND)) = ?
+           OR CAST(TRIM(c.NOCUST) AS UNSIGNED) = ?
+           OR CAST(TRIM(c.NUM2ND) AS UNSIGNED) = ?
+        LIMIT 1
+    ";
+    foreach ($candidates as $candidate) {
+        if ($candidate === '' || $candidate === '-') {
+            continue;
+        }
+        $num = (int) $candidate;
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$candidate, $candidate, $candidate, $candidate, $num, $num]);
+        $siswa = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($siswa) {
+            return $siswa;
+        }
+    }
 
-$attempts = [];
-if ($custid !== null && $custid !== '') {
-    $attempts[] = [$selectFull.' WHERE t.CUSTID = ?'.$order, [$custid]];
-    $attempts[] = [$selectMin.' WHERE t.CUSTID = ?'.$order, [$custid]];
-    $attempts[] = [$selectMin.' WHERE CAST(t.CUSTID AS UNSIGNED) = ?'.$order, [(int) $custid]];
+    return null;
 }
-foreach (array_unique(array_filter([$nocust, $trimmed, $padded, $rawVa])) as $n) {
-    $attempts[] = [$selectFull.' WHERE TRIM(t.NOCUST) = ?'.$order, [$n]];
-    $attempts[] = [$selectMin.' WHERE TRIM(t.NOCUST) = ?'.$order, [$n]];
+
+$custid = $custidIn;
+$nocust = $trimmed !== '' ? $trimmed : $rawVa;
+
+$vaCandidates = array_values(array_unique(array_filter([
+    $trimmed,
+    $padded,
+    $rawVa,
+    $nocust,
+], function ($v) {
+    return $v !== '' && $v !== '-';
+})));
+
+// CUSTID numerik dari siswa; jangan anggap NIS panjang sebagai CUSTID tanpa cek scctcust
+$looksLikeNis = $custid !== null && strlen((string) $custid) >= 8;
+if ($custid === null || $custid === '' || $looksLikeNis) {
+    $siswa = mutasi_find_siswa($db, $vaCandidates);
+    if ($siswa) {
+        $custid = $siswa['id'];
+        $nocust = $siswa['no_cust'];
+    } elseif ($looksLikeNis) {
+        $custid = null;
+    }
 }
 
 $rows = [];
-foreach ($attempts as $attempt) {
-    $rows = mutasi_fetch($db, $attempt[0], $attempt[1]);
-    if ($rows) {
-        break;
+if ($custid !== null && $custid !== '') {
+    $rows = mutasi_fetch(
+        $db,
+        'SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
+         FROM scctcashout
+         WHERE CUSTID = ?
+         ORDER BY CREATED_AT DESC
+         LIMIT 200',
+        [$custid]
+    );
+    if (!$rows) {
+        $rows = mutasi_fetch(
+            $db,
+            'SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
+             FROM scctcashout
+             WHERE CAST(CUSTID AS UNSIGNED) = ?
+             ORDER BY CREATED_AT DESC
+             LIMIT 200',
+            [(int) $custid]
+        );
+    }
+}
+
+// Jika CUSTID belum ketemu / cashout kosong, coba resolve siswa lagi lalu query ulang
+if (!$rows) {
+    $siswa = mutasi_find_siswa($db, $vaCandidates);
+    if ($siswa && (string) $siswa['id'] !== (string) $custid) {
+        $custid = $siswa['id'];
+        $nocust = $siswa['no_cust'];
+        $rows = mutasi_fetch(
+            $db,
+            'SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
+             FROM scctcashout
+             WHERE CUSTID = ?
+             ORDER BY CREATED_AT DESC
+             LIMIT 200',
+            [$custid]
+        );
     }
 }
 
@@ -123,14 +181,15 @@ $totalDebet = 0;
 $totalKredit = 0;
 foreach ($rows as $row) {
     $row = array_change_key_case($row, CASE_UPPER);
-    $debet = (int) ($row['DEBET'] ?? 0);
+    $debet = (int) ($row['DEBET'] ?? $row['AMOUNT'] ?? 0);
     $kredit = (int) ($row['KREDIT'] ?? 0);
     $totalDebet += $debet;
     $totalKredit += $kredit;
+    $keterangan = $row['KETERANGAN'] ?? $row['METODE'] ?? '-';
     $mutasi[] = [
-        'trxdate' => $row['TRXDATE'] ?? null,
+        'trxdate' => $row['TRXDATE'] ?? $row['CREATED_AT'] ?? null,
         'metode' => $row['METODE'] ?? '',
-        'keterangan' => $row['BILLTARGET'] ?? ($row['METODE'] ?? '-'),
+        'keterangan' => $keterangan,
         'noref' => $row['NOREFF'] ?? '',
         'transno' => $row['TRANSNO'] ?? '',
         'debet' => $debet,
@@ -148,5 +207,8 @@ echo json_encode([
         'mutasi_total_kredit' => $totalKredit,
         'total_debet' => $totalDebet,
         'total_kredit' => $totalKredit,
+        'custid' => $custid,
+        'nocust' => $nocust,
+        'sumber' => 'scctcashout',
     ],
 ], JSON_UNESCAPED_UNICODE);

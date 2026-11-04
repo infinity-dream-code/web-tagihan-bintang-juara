@@ -343,30 +343,38 @@ class TagihanController extends Controller
 
     public static function ensureMutasi(array $result, $vaFallback = null): array
     {
-        $data = $result['data'] ?? [];
-        $rows = $data['mutasi'] ?? $data['mutasi_saldo'] ?? $data['debet'] ?? [];
-        if (is_array($rows) && $rows !== []) {
-            $result['data']['mutasi'] = array_values($rows);
-            $result['data']['mutasi_total_debet'] = (int) ($data['mutasi_total_debet'] ?? self::sumMutasi($rows, 'debet'));
-            $result['data']['mutasi_total_kredit'] = (int) ($data['mutasi_total_kredit'] ?? self::sumMutasi($rows, 'kredit'));
-
-            return $result;
-        }
-
+        // Selalu ambil dari mutasi-saldo.php (scctcashout), jangan pakai mutasi dari cek-tagihan (sccttran).
+        $data = is_array($result['data'] ?? null) ? $result['data'] : [];
         $va = $data['no_cust'] ?? $data['num2nd'] ?? $data['va_number'] ?? $vaFallback;
-        $custid = $data['id'] ?? $data['CUSTID'] ?? $data['custid'] ?? null;
+        $custid = self::resolveCustId($data);
         $fetched = self::fetchMutasiFromWs($va, $custid);
-        if (! empty($fetched['rows'])) {
-            $result['data']['mutasi'] = $fetched['rows'];
-            $result['data']['mutasi_total_debet'] = (int) $fetched['total_debet'];
-            $result['data']['mutasi_total_kredit'] = (int) $fetched['total_kredit'];
-        } else {
-            $result['data']['mutasi'] = [];
-            $result['data']['mutasi_total_debet'] = 0;
-            $result['data']['mutasi_total_kredit'] = 0;
-        }
+
+        $result['data']['mutasi'] = $fetched['rows'] ?? [];
+        $result['data']['mutasi_total_debet'] = (int) ($fetched['total_debet'] ?? 0);
+        $result['data']['mutasi_total_kredit'] = (int) ($fetched['total_kredit'] ?? 0);
 
         return $result;
+    }
+
+    private static function resolveCustId(array $data)
+    {
+        foreach (['id', 'CUSTID', 'custid', 'siswa_id', 'ID'] as $key) {
+            if (! array_key_exists($key, $data) || $data[$key] === null || $data[$key] === '') {
+                continue;
+            }
+            $raw = preg_replace('/\D+/', '', (string) $data[$key]);
+            if ($raw === '') {
+                continue;
+            }
+            // NIS panjang bukan CUSTID numerik siswa
+            if (strlen($raw) >= 8) {
+                continue;
+            }
+
+            return $raw;
+        }
+
+        return null;
     }
 
     private static function sumMutasi(array $rows, string $field): int
@@ -385,11 +393,21 @@ class TagihanController extends Controller
     public static function fetchMutasiFromWs($va, $custid = null): array
     {
         $empty = ['rows' => [], 'total_debet' => 0, 'total_kredit' => 0];
-        $tryVas = array_values(array_unique(array_filter([
-            self::formatNova((string) $va),
-            self::normalizeVa((string) $va),
-            preg_replace('/\D+/', '', (string) $va),
-        ], fn ($v) => $v !== '' && $v !== '-')));
+        $tryVas = self::vaCandidates((string) $va);
+        if ($tryVas === []) {
+            $tryVas = array_values(array_unique(array_filter([
+                self::formatNova((string) $va),
+                self::normalizeVa((string) $va),
+                preg_replace('/\D+/', '', (string) $va),
+            ], fn ($v) => $v !== '' && $v !== '-')));
+        }
+
+        $custid = $custid !== null && $custid !== ''
+            ? preg_replace('/\D+/', '', (string) $custid)
+            : null;
+        if ($custid !== null && (strlen($custid) >= 8 || $custid === '')) {
+            $custid = null;
+        }
 
         $base = rtrim((string) config('services.tagihan_ws.url'), '?&');
         $urls = [];
@@ -397,26 +415,45 @@ class TagihanController extends Controller
         if (is_string($alt) && $alt !== $base) {
             $urls[] = $alt;
         }
-        $urls[] = $base.(str_contains($base, '?') ? '&' : '?').'path=mutasi-saldo';
+
+        $payloads = [];
+        if ($custid !== null) {
+            foreach ($tryVas as $candidate) {
+                $payloads[] = ['va' => $candidate, 'custid' => $custid, 'nocust' => $candidate];
+            }
+            $payloads[] = ['va' => '', 'custid' => $custid, 'nocust' => ''];
+        }
+        foreach ($tryVas as $candidate) {
+            $payloads[] = ['va' => $candidate, 'custid' => null, 'nocust' => $candidate];
+        }
 
         foreach ($urls as $url) {
-            foreach ($tryVas as $candidate) {
+            foreach ($payloads as $payload) {
                 try {
                     $response = Http::timeout(20)
                         ->withoutVerifying()
                         ->acceptJson()
                         ->asJson()
-                        ->post($url, [
-                            'va' => $candidate,
-                            'custid' => $custid,
-                            'nocust' => $candidate,
-                        ]);
+                        ->post($url, array_filter($payload, fn ($v) => $v !== null && $v !== ''));
                     $parsed = self::parseMutasiResponse($response->json());
                     if ($parsed['rows']) {
                         return $parsed;
                     }
-                    $message = (string) (($response->json()['message'] ?? ''));
-                    if (stripos($message, 'Endpoint tidak ditemukan') !== false || $response->status() === 404) {
+
+                    $formResponse = Http::timeout(20)
+                        ->withoutVerifying()
+                        ->acceptJson()
+                        ->asForm()
+                        ->post($url, array_filter($payload, fn ($v) => $v !== null && $v !== ''));
+                    $parsedForm = self::parseMutasiResponse($formResponse->json());
+                    if ($parsedForm['rows']) {
+                        return $parsedForm;
+                    }
+
+                    $message = (string) (($response->json()['message'] ?? '') ?: ($formResponse->json()['message'] ?? ''));
+                    if (stripos($message, 'Endpoint tidak ditemukan') !== false
+                        || $response->status() === 404
+                        || $formResponse->status() === 404) {
                         break;
                     }
                 } catch (\Throwable $e) {
@@ -424,7 +461,6 @@ class TagihanController extends Controller
                         'url' => $url,
                         'error' => $e->getMessage(),
                     ]);
-                    break;
                 }
             }
         }

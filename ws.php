@@ -680,40 +680,20 @@ class Tagihan
 
     private function attachMutasi($custid, $nocust = null)
     {
-        $trimmed = ltrim((string) $nocust, '0');
-        if ($trimmed === '') {
-            $trimmed = (string) $nocust;
-        }
-        $padded = $trimmed !== '' ? str_pad($trimmed, 10, '0', STR_PAD_LEFT) : '';
-
-        $selectMin = "SELECT t.TRXDATE, t.METODE, t.DEBET, t.KREDIT, t.NOREFF, t.TRANSNO FROM sccttran t";
-        $selectFull = "SELECT t.TRXDATE, t.METODE, t.DEBET, t.KREDIT, t.NOREFF, t.TRANSNO, t.BILLTARGET FROM sccttran t";
-        $order = " ORDER BY t.TRXDATE DESC LIMIT 200";
-
-        $attempts = [];
-        if ($custid !== null && $custid !== '') {
-            $attempts[] = ['sql' => $selectFull.' WHERE t.CUSTID = ?'.$order, 'params' => [$custid]];
-            $attempts[] = ['sql' => $selectMin.' WHERE t.CUSTID = ?'.$order, 'params' => [$custid]];
-            $attempts[] = ['sql' => $selectMin.' WHERE CAST(t.CUSTID AS UNSIGNED) = ?'.$order, 'params' => [(int) $custid]];
-        }
-        foreach (array_unique(array_filter([$nocust, $trimmed, $padded])) as $n) {
-            $attempts[] = ['sql' => $selectFull.' WHERE TRIM(t.NOCUST) = ?'.$order, 'params' => [$n]];
-            $attempts[] = ['sql' => $selectMin.' WHERE TRIM(t.NOCUST) = ?'.$order, 'params' => [$n]];
-            $attempts[] = ['sql' => $selectMin.' WHERE TRIM(LEADING \'0\' FROM TRIM(t.NOCUST)) = ?'.$order, 'params' => [$trimmed]];
-        }
-        if ($custid !== null && $custid !== '') {
-            $attempts[] = [
-                'sql' => "SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
-                    FROM scctcashout WHERE CUSTID = ? ORDER BY CREATED_AT DESC LIMIT 200",
-                'params' => [$custid],
-            ];
-        }
-
+        // Riwayat debet saldo hanya dari scctcashout (bukan sccttran).
         $rows = [];
-        foreach ($attempts as $attempt) {
-            $rows = $this->safeFetch($attempt['sql'], $attempt['params']);
-            if ($rows) {
-                break;
+        if ($custid !== null && $custid !== '') {
+            $rows = $this->safeFetch(
+                "SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
+                 FROM scctcashout WHERE CUSTID = ? ORDER BY CREATED_AT DESC LIMIT 200",
+                [$custid]
+            );
+            if (! $rows) {
+                $rows = $this->safeFetch(
+                    "SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
+                     FROM scctcashout WHERE CAST(CUSTID AS UNSIGNED) = ? ORDER BY CREATED_AT DESC LIMIT 200",
+                    [(int) $custid]
+                );
             }
         }
 
@@ -726,12 +706,12 @@ class Tagihan
             $kredit = (int) ($row['KREDIT'] ?? 0);
             $totalDebet += $debet;
             $totalKredit += $kredit;
-            $keterangan = $row['BILLTARGET'] ?? $row['KETERANGAN'] ?? $row['HELPDESK'] ?? $row['METODE'] ?? '-';
+            $keterangan = $row['KETERANGAN'] ?? $row['HELPDESK'] ?? $row['METODE'] ?? '-';
             $mutasi[] = [
                 'trxdate' => $row['TRXDATE'] ?? $row['CREATED_AT'] ?? $row['TANGGAL'] ?? null,
                 'metode' => $row['METODE'] ?? '',
                 'keterangan' => $keterangan,
-                'noref' => $row['NOREFF'] ?? $row['NOREFF'] ?? '',
+                'noref' => $row['NOREFF'] ?? '',
                 'transno' => $row['TRANSNO'] ?? '',
                 'debet' => $debet,
                 'kredit' => $kredit,
