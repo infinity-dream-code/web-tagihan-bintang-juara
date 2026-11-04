@@ -681,19 +681,25 @@ class Tagihan
     private function attachMutasi($custid, $nocust = null)
     {
         // Riwayat debet saldo hanya dari scctcashout (bukan sccttran).
+        // Kolom Kuningan: TanggalKeluar, BILLAM, Teller, TRANSNO, KETERANGAN/Keterangan.
         $rows = [];
         if ($custid !== null && $custid !== '') {
-            $rows = $this->safeFetch(
-                "SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
-                 FROM scctcashout WHERE CUSTID = ? ORDER BY CREATED_AT DESC LIMIT 200",
-                [$custid]
-            );
-            if (! $rows) {
-                $rows = $this->safeFetch(
-                    "SELECT CREATED_AT AS TRXDATE, KETERANGAN AS METODE, AMOUNT AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO
-                     FROM scctcashout WHERE CAST(CUSTID AS UNSIGNED) = ? ORDER BY CREATED_AT DESC LIMIT 200",
-                    [(int) $custid]
-                );
+            $variants = [
+                "SELECT TanggalKeluar AS TRXDATE, COALESCE(NULLIF(TRIM(KETERANGAN), ''), NULLIF(TRIM(Teller), ''), 'Debet saldo') AS METODE,
+                        CAST(BILLAM AS SIGNED) AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO, Teller
+                 FROM scctcashout WHERE CUSTID = ? ORDER BY TanggalKeluar DESC LIMIT 200",
+                "SELECT TanggalKeluar AS TRXDATE, COALESCE(NULLIF(TRIM(Keterangan), ''), NULLIF(TRIM(Teller), ''), 'Debet saldo') AS METODE,
+                        CAST(BILLAM AS SIGNED) AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO, Teller
+                 FROM scctcashout WHERE CUSTID = ? ORDER BY TanggalKeluar DESC LIMIT 200",
+                "SELECT TanggalKeluar AS TRXDATE, COALESCE(NULLIF(TRIM(Teller), ''), 'Debet saldo') AS METODE,
+                        CAST(BILLAM AS SIGNED) AS DEBET, 0 AS KREDIT, TRANSNO AS NOREFF, TRANSNO, Teller
+                 FROM scctcashout WHERE CUSTID = ? ORDER BY TanggalKeluar DESC LIMIT 200",
+            ];
+            foreach ($variants as $sql) {
+                $rows = $this->safeFetch($sql, [$custid]);
+                if ($rows) {
+                    break;
+                }
             }
         }
 
@@ -702,16 +708,16 @@ class Tagihan
         $totalKredit = 0;
         foreach ($rows as $row) {
             $row = array_change_key_case($row, CASE_UPPER);
-            $debet = (int) ($row['DEBET'] ?? $row['AMOUNT'] ?? 0);
+            $debet = (int) ($row['DEBET'] ?? $row['BILLAM'] ?? 0);
             $kredit = (int) ($row['KREDIT'] ?? 0);
             $totalDebet += $debet;
             $totalKredit += $kredit;
-            $keterangan = $row['KETERANGAN'] ?? $row['HELPDESK'] ?? $row['METODE'] ?? '-';
+            $keterangan = $row['KETERANGAN'] ?? $row['METODE'] ?? $row['TELLER'] ?? '-';
             $mutasi[] = [
-                'trxdate' => $row['TRXDATE'] ?? $row['CREATED_AT'] ?? $row['TANGGAL'] ?? null,
-                'metode' => $row['METODE'] ?? '',
+                'trxdate' => $row['TRXDATE'] ?? $row['TANGGALKELUAR'] ?? null,
+                'metode' => $row['METODE'] ?? $row['TELLER'] ?? '',
                 'keterangan' => $keterangan,
-                'noref' => $row['NOREFF'] ?? '',
+                'noref' => $row['NOREFF'] ?? $row['TRANSNO'] ?? '',
                 'transno' => $row['TRANSNO'] ?? '',
                 'debet' => $debet,
                 'kredit' => $kredit,
