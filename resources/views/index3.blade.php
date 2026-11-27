@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Cek Tagihan | Kuningan Al Muqoddasah</title>
+<title>Cek Tagihan | Sekolah Islam Bintang Juara</title>
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="description" content="Cek tagihan siswa Kuningan Al Muqoddasah">
+<meta name="description" content="Cek tagihan siswa Sekolah Islam Bintang Juara, Kota Semarang, Prov. Jawa Tengah">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kuningan Al Muqoddasah">
+<meta name="apple-mobile-web-app-title" content="Bintang Juara">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-<link rel="icon" type="image/png" href="{{ asset('Muqoddasah.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('Muqoddasah.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('bintang-juara.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('bintang-juara.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,8 @@ html.dark .page-bg{background:
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:10px}
 .brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-logo{height:52px;width:auto;max-width:220px;object-fit:contain;object-position:left center;flex-shrink:0;border-radius:8px;background:#fff}
-.brand{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text3);text-transform:uppercase;margin-bottom:3px}
+.brand{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text3);text-transform:uppercase;margin-bottom:2px}
+.brand-loc{font-size:11px;color:var(--text3);margin:0 0 4px;line-height:1.3}
 h1{font-size:1.35rem;font-weight:700;color:var(--text);line-height:1.25;margin:0}
 .theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);font-size:13px;color:var(--text2);cursor:pointer;transition:background .15s,border .15s;flex-shrink:0}
 .theme-btn:hover{background:var(--surface2)}
@@ -317,14 +318,15 @@ h1{font-size:1.15rem}
 </style>
 </head>
 <body>
-@php $viewOnly = true; @endphp
+@php $viewOnly = false; @endphp
 <div class="page-bg"></div>
 <div class="wrap">
   <div class="topbar">
     <div class="brand-wrap">
-      <img src="{{ asset('Muqoddasah.png') }}" alt="Kuningan Al Muqoddasah" class="brand-logo">
+      <img src="{{ asset('bintang-juara.png') }}" alt="Sekolah Islam Bintang Juara" class="brand-logo">
       <div>
-        <div class="brand">Kuningan Al Muqoddasah</div>
+        <div class="brand">Sekolah Islam Bintang Juara</div>
+        <p class="brand-loc">Kota Semarang, Prov. Jawa Tengah</p>
         <h1>Cek tagihan</h1>
       </div>
     </div>
@@ -347,7 +349,7 @@ h1{font-size:1.15rem}
       <div class="form-grid">
         <div class="field">
           <label>Nomor VA <em>*</em></label>
-          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="777723xxxxxxxxxx" value="{{ old('no_cust', $va ?? '') }}" required>
+          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="797783xxxxxxxxxx" value="{{ old('no_cust', $va ?? '') }}" required>
         </div>
         <div class="field">
           <label>Password <em>*</em></label>
@@ -750,7 +752,7 @@ h1{font-size:1.15rem}
     <div class="section-title">Panduan pembayaran</div>
     <div class="guide-layout">
       <button type="button" class="guide-preview" onclick="openPanduanModal()" aria-label="Perbesar panduan pembayaran">
-        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Kuningan Al Muqoddasah" loading="lazy" decoding="async">
+        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
         <span class="guide-preview-overlay">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
           Perbesar panduan
@@ -758,10 +760,10 @@ h1{font-size:1.15rem}
       </button>
       <div class="guide-copy">
         <h2>Cara bayar Virtual Account</h2>
-        <p>Panduan pembayaran tagihan Kuningan Al Muqoddasah via mobile banking, ATM bank lain, atau e-wallet.</p>
+        <p>Panduan pembayaran tagihan Sekolah Islam Bintang Juara via mobile banking, ATM bank lain, atau e-wallet.</p>
         <ul class="guide-tips">
           <li>Bank tujuan: <b>Muamalat</b></li>
-          <li>Prefix VA: <b>777723</b></li>
+          <li>Prefix VA: <b>797783</b></li>
           <li>Tambah biaya: <b>Rp 2.000</b></li>
         </ul>
         <div class="guide-actions">
@@ -778,7 +780,7 @@ h1{font-size:1.15rem}
     </div>
   </div>
 
-  <div class="footer">© {{ date('Y') }} Kuningan Al Muqoddasah. All rights reserved.</div>
+  <div class="footer">© {{ date('Y') }} Sekolah Islam Bintang Juara. All rights reserved.</div>
 </div>
 
 <div id="detailModal" class="modal-bg">
@@ -827,8 +829,8 @@ h1{font-size:1.15rem}
     </div>
     <div class="modal-body">
       <div class="install-hero">
-        <img src="{{ asset('Muqoddasah.png') }}" alt="Kuningan Al Muqoddasah">
-        <h4>Kuningan Al Muqoddasah</h4>
+        <img src="{{ asset('bintang-juara.png') }}" alt="Sekolah Islam Bintang Juara">
+        <h4>Sekolah Islam Bintang Juara</h4>
         <p id="installModalText">Pasang aplikasi ke perangkat Anda agar lebih cepat dibuka dan mudah diakses.</p>
       </div>
     </div>
@@ -852,9 +854,9 @@ h1{font-size:1.15rem}
     </div>
     <div class="panduan-body">
       <div class="panduan-frame">
-        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Kuningan Al Muqoddasah" loading="lazy" decoding="async">
+        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
       </div>
-      <p class="panduan-note">Pastikan menambah biaya admin <b>Rp 2.000</b> pada nominal tagihan. VA Open Payment: prefix <b>777723</b>.</p>
+      <p class="panduan-note">Pastikan menambah biaya admin <b>Rp 2.000</b> pada nominal tagihan. Prefix VA: <b>797783</b>.</p>
     </div>
     <div class="modal-foot" style="display:flex;flex-wrap:wrap;gap:8px">
       <a class="btn-guide" style="flex:1;text-decoration:none" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
@@ -923,7 +925,7 @@ h1{font-size:1.15rem}
         @csrf
         <div class="field">
           <label>Nomor VA <em>*</em></label>
-          <input type="text" name="no_cust" id="maNoCust" placeholder="777723xxxxxxxxxx" required autocomplete="username">
+          <input type="text" name="no_cust" id="maNoCust" placeholder="797783xxxxxxxxxx" required autocomplete="username">
         </div>
         <div class="field">
           <label>Password <em>*</em></label>
@@ -1606,8 +1608,8 @@ function formatRp(n) {
 function expandVaOrNis(value) {
   let n = String(value ?? '').replace(/\D+/g, '');
   if (!n) return '';
-  if (n.startsWith('777723') && n.length >= 16) return n;
-  const prefixes = ['777723', '797777', '757777', '797766', '751000', '797783', '96240'];
+  if (n.startsWith('797783') && n.length >= 16) return n;
+  const prefixes = ['797783', '777723', '797777', '757777', '797766', '751000', '96240'];
   for (const p of prefixes) {
     if (n.startsWith(p) && n.length > p.length) {
       n = n.slice(p.length);
@@ -1615,13 +1617,13 @@ function expandVaOrNis(value) {
     }
   }
   n = n.replace(/^0+/, '') || n;
-  return '777723' + n.padStart(10, '0');
+  return '797783' + n.padStart(10, '0');
 }
 
 function formatNovaDisplay(va) {
   let n = String(va ?? '').replace(/\D+/g, '');
   if (!n) return '-';
-  const prefixes = ['777723', '797777', '757777', '797766', '751000', '797783', '96240'];
+  const prefixes = ['797783', '777723', '797777', '757777', '797766', '751000', '96240'];
   for (let i = 0; i < 4; i++) {
     let hit = false;
     for (const p of prefixes) {
@@ -1634,7 +1636,7 @@ function formatNovaDisplay(va) {
     if (!hit) break;
   }
   n = n.replace(/^0+/, '') || n;
-  return n ? ('777723' + n.padStart(10, '0')) : '-';
+  return n ? ('797783' + n.padStart(10, '0')) : '-';
 }
 
 function esc(s) {
@@ -1956,7 +1958,7 @@ async function prosesPembayaran() {
           <div class="va-number" id="vaNumberText">${esc(va)}</div>
           <button type="button" class="btn-copy" onclick="copyVa()">Salin nomor VA</button>
           <p class="va-meta">Total: <b>${formatRp(total)}</b></p>
-          <p class="va-help">Bayar ke nomor VA di atas (kode bank 777723).</p>
+          <p class="va-help">Bayar ke nomor VA di atas (prefix 797783).</p>
         </div>`;
       const actions = document.getElementById('payActions');
       if (actions) {

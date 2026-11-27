@@ -221,7 +221,7 @@ class Tagihan
 
     private function vaPrefixes()
     {
-        $prefixes = ['777723', '797777', '96240', '797783', '751000', '797766', '757777'];
+        $prefixes = ['797783', '777723', '797777', '96240', '751000', '797766', '757777'];
         usort($prefixes, function ($a, $b) {
             return strlen($b) <=> strlen($a);
         });

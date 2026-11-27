@@ -22,12 +22,12 @@ class TagihanController extends Controller
 
     public static function vaPrefix(): string
     {
-        return '777723';
+        return '797783';
     }
 
     public static function vaPrefixes(): array
     {
-        $prefixes = ['777723', '797777', '96240', '797783', '757777', '797766', '751000'];
+        $prefixes = ['797783', '777723', '797777', '96240', '757777', '797766', '751000'];
         usort($prefixes, fn ($a, $b) => strlen($b) <=> strlen($a));
 
         return $prefixes;
@@ -580,11 +580,6 @@ class TagihanController extends Controller
 
     public function buatVA(Request $request)
     {
-        return response()->json([
-            'status' => false,
-            'message' => 'Pembayaran tidak tersedia. Halaman ini hanya untuk melihat tagihan.',
-        ], 403);
-
         $request->validate([
             'custid' => 'required',
             'nocust' => 'required|string',
