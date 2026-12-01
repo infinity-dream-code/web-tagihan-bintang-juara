@@ -6,7 +6,7 @@
 <title>Cek Tagihan | Sekolah Islam Bintang Juara</title>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Cek tagihan siswa Sekolah Islam Bintang Juara, Kota Semarang, Prov. Jawa Tengah">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#0B7EB8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,9 +14,8 @@
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <link rel="icon" type="image/png" href="{{ asset('bintang-juara.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('bintang-juara.png') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
 <script>
 (function(){
   try {
@@ -35,318 +34,132 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
 }
 </script>
-<script src="https://cdn.tailwindcss.com"></script>
 @if(config('services.turnstile.enabled'))
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 @endif
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{{ asset('css/portal.css') }}">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
---bg:#f3f6f4;--surface:#ffffff;--surface2:#f0f4f1;--border:#dce6df;--border2:#c5d4ca;
---text:#13261a;--text2:#3f5a48;--text3:#6b8173;
---accent:#15803d;--accent-h:#166534;--accent-soft:#ecf8ef;
---danger:#dc2626;
-color-scheme:light;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+  --bg:#e8f0f5;
+  --bg-deep:#d4e2eb;
+  --surface:#ffffff;
+  --surface2:#f3f8fb;
+  --border:#c5d8e4;
+  --border2:#a8c4d4;
+  --text:#0a1f2e;
+  --text2:#3d5566;
+  --text3:#6a8294;
+  --accent:#0B7EB8;
+  --accent-h:#086693;
+  --accent-soft:#D6EEF8;
+  --highlight:#E89B0C;
+  --highlight-soft:#FFF6E0;
+  --danger:#c62828;
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow-sm:0 2px 8px rgba(10,31,46,.06);
+  --shadow:0 12px 32px rgba(10,31,46,.1);
+  --table-head:#e4f2f9;
+  --table-head-text:#2a4a5e;
+  --btn-face:#ffffff;
+  color-scheme:light;
 }
 html.dark{
---bg:#0c1610;--surface:#15241b;--surface2:#1c2e24;--border:#2a4033;--border2:#3d5a48;
---text:#eef6f0;--text2:#b7c9bc;--text3:#87a090;
---accent:#4ade80;--accent-h:#22c55e;--accent-soft:#14532d;
---danger:#f87171;
-color-scheme:dark;
+  --bg:#101820;
+  --bg-deep:#070d12;
+  --surface:#15202a;
+  --surface2:#1c2a36;
+  --border:#2a3d4d;
+  --border2:#3d5566;
+  --text:#e8f2f8;
+  --text2:#a8bcc8;
+  --text3:#7d96a8;
+  --accent:#4DB8E8;
+  --accent-h:#0B7EB8;
+  --accent-soft:#143A52;
+  --highlight:#E89B0C;
+  --highlight-soft:#3d3010;
+  --danger:#ef5350;
+  --table-head:#1a3040;
+  --table-head-text:#a8d5ec;
+  --btn-face:#1a2830;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.25);
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;
 }
-html,body{margin:0}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;transition:background .2s,color .2s}
-.page-bg{position:fixed;inset:0;pointer-events:none;background:
-  radial-gradient(1200px 420px at 50% -10%, rgba(21,128,61,.16), transparent 60%),
-  radial-gradient(700px 280px at 100% 100%, rgba(21,128,61,.07), transparent 55%)}
-html.dark .page-bg{background:
-  radial-gradient(1200px 420px at 50% -10%, rgba(74,222,128,.12), transparent 60%),
-  radial-gradient(700px 280px at 100% 100%, rgba(20,83,45,.35), transparent 55%)}
-.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:1.25rem 1rem 2.5rem;padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right));padding-bottom:max(2.5rem,env(safe-area-inset-bottom))}
-.form-grid{display:grid;grid-template-columns:1fr}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:10px}
-.brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-logo{height:52px;width:auto;max-width:220px;object-fit:contain;object-position:left center;flex-shrink:0;border-radius:8px;background:#fff}
-.brand{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text3);text-transform:uppercase;margin-bottom:2px}
-.brand-loc{font-size:11px;color:var(--text3);margin:0 0 4px;line-height:1.3}
-h1{font-size:1.35rem;font-weight:700;color:var(--text);line-height:1.25;margin:0}
-.theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);font-size:13px;color:var(--text2);cursor:pointer;transition:background .15s,border .15s;flex-shrink:0}
-.theme-btn:hover{background:var(--surface2)}
-.theme-label{white-space:nowrap}
-.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.install-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--accent-soft);font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;transition:background .15s,border .15s;flex-shrink:0}
-.install-btn.is-hidden{display:none !important}
-.install-btn:hover{background:var(--border)}
-.install-hero{text-align:center;padding:.35rem 0 .2rem}
-.install-hero img{width:72px;height:72px;border-radius:16px;object-fit:cover;margin:0 auto .9rem;display:block;background:#fff}
-.install-hero h4{margin:0 0 .45rem;font-size:1.05rem;font-weight:700;color:var(--text)}
-.install-hero p{margin:0;font-size:13px;color:var(--text2);line-height:1.5}
-.btn-install-now{width:100%;min-height:48px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-install-now:hover{background:var(--accent-h)}
-.btn-install-now:disabled{opacity:.65;cursor:not-allowed}
-html.dark .btn-install-now{color:#052e16}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.35rem 1.2rem;margin-bottom:1rem;box-shadow:0 10px 28px rgba(19,38,26,.05)}
-.section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:1.15rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
-.field{margin-bottom:1rem}
-.field label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:7px}
-.field label em{color:var(--danger);font-style:normal}
-.field input,.field select{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background-color:var(--surface2);color:var(--text);font-size:16px;outline:none;transition:border .15s,background .15s,box-shadow .15s}
-.pw-wrap{position:relative}
-.pw-wrap input{padding-right:48px}
-.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
-.pw-toggle:hover{color:var(--text);background:var(--surface)}
-.field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b8173' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px;padding-right:40px}
-html.dark .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2387a090' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")}
-.field input:focus,.field select:focus{border-color:var(--accent);background-color:var(--surface);box-shadow:0 0 0 4px rgba(21,128,61,.12)}
-.field input::placeholder{color:var(--text3)}
-.field select option{background:var(--surface);color:var(--text)}
-.turnstile-area{display:flex;justify-content:center;padding:.35rem 0;overflow-x:auto;max-width:100%}
-.submit-btn{width:100%;min-height:50px;padding:13px 16px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:1.15rem;transition:background .15s,transform .15s}
-.submit-btn:hover{background:var(--accent-h)}
-.submit-btn:active{transform:scale(.99)}
-html.dark .submit-btn{color:#052e16}
-.divider{border:none;border-top:1px solid var(--border);margin:1.35rem 0}
+.nova-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nova-row p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;min-width:0;margin:0}
+.btn-copy-nova{flex-shrink:0;min-width:34px;height:34px;padding:0 8px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;font:inherit;font-size:11px;font-weight:700}
+.btn-copy-nova:hover{background:var(--accent-soft);border-color:var(--accent)}
+.amt-debet{color:#b71c1c;font-weight:700}
+html.dark .amt-debet{color:#ef9a9a}
+.amt-kredit{color:#0B7EB8;font-weight:700}
+html.dark .amt-kredit{color:#4DB8E8}
 .student-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.15rem}
-.sf{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 12px}
+.sf{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px}
 .sf label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
 .sf p{font-size:14px;font-weight:650;color:var(--text);margin:0;word-break:break-word;line-height:1.35}
-.nova-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.nova-row p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;min-width:0}
-.btn-copy-nova{flex-shrink:0;min-width:34px;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--border2);background:var(--surface);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:background .15s,border .15s}
-.btn-copy-nova:hover{background:var(--accent-soft);border-color:var(--accent)}
-.btn-copy-nova span{font-size:11px;font-weight:700}
-.amt-debet{color:#b91c1c;font-weight:700}
-html.dark .amt-debet{color:#fca5a5}
-.amt-kredit{color:#15803d;font-weight:700}
-html.dark .amt-kredit{color:#86efac}
-.tbl-bar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;flex-wrap:wrap;gap:.65rem}
-.tbl-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.35}
-.tbl-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tbl-controls select{min-height:38px;padding:7px 30px 7px 10px;border-radius:10px;border:1px solid var(--border2);background-color:var(--surface2);color:var(--text);font-size:13px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%236b8173' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
-html.dark .tbl-controls select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2387a090' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")}
-.btn-showall{min-height:38px;padding:7px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:13px;cursor:pointer;transition:background .15s}
-.btn-showall:hover{background:var(--border)}
-.btn-logout{min-height:38px;padding:7px 12px;border-radius:10px;border:1px solid #fecaca;background:transparent;color:#dc2626;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
-.btn-logout:hover{background:#fef2f2}
-html.dark .btn-logout{border-color:#7f1d1d;color:#f87171}
-html.dark .btn-logout:hover{background:#450a0a}
-.tbl-info{font-size:12px;color:var(--text3)}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-thead tr{background:var(--surface2)}
-th{padding:11px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--surface2)}
-.card-list{display:none;flex-direction:column;gap:10px}
-.bill-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 14px}
-.bill-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.bill-card h3{margin:0 0 6px;font-size:15px;font-weight:650;line-height:1.35;color:var(--text)}
-.bill-amount{margin:0 0 8px;font-size:17px;font-weight:700;color:var(--accent)}
-.bill-meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--text3)}
-.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700}
-.badge-unpaid{background:#fef2f2;color:#b91c1c}
-html.dark .badge-unpaid{background:#450a0a;color:#fca5a5}
-.badge-paid{background:#ecf8ef;color:#15803d}
-html.dark .badge-paid{background:#052e16;color:#86efac}
-.btn-detail{min-height:34px;padding:6px 12px;border-radius:9px;border:1px solid #bbf7d0;color:#15803d;background:transparent;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
-.btn-detail:hover{background:#ecf8ef}
-html.dark .btn-detail{border-color:#14532d;color:#86efac}
-html.dark .btn-detail:hover{background:#14532d}
-.pagination{display:flex;gap:6px;justify-content:center;margin-top:.9rem;flex-wrap:wrap}
-.pg-btn{min-width:38px;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:13px;cursor:pointer;transition:background .15s}
-.pg-btn:hover:not(.pg-active){background:var(--border)}
-.pg-active{background:var(--accent);color:#fff;border-color:var(--accent)}
-html.dark .pg-active{color:#052e16}
-.error-box{margin-top:.25rem;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:1rem 1.15rem}
-.error-box p{color:#b91c1c;font-size:14px;margin:0}
-html.dark .error-box{background:#450a0a;border-color:#7f1d1d}
-html.dark .error-box p{color:#fca5a5}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(12,22,16,.5);z-index:100;align-items:center;justify-content:center;padding:1rem;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
-.modal-bg.open{display:flex}
-.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.15rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface)}
-.modal-head h3{font-size:16px;font-weight:700;color:var(--text);margin:0}
-.modal-x{background:none;border:none;cursor:pointer;color:var(--text3);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-.modal-x:hover{background:var(--surface2);color:var(--text)}
-.modal-body{padding:1.15rem}
-.modal-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
-.modal-row:last-child{border-bottom:none}
-.modal-row-lbl{font-size:13px;color:var(--text2)}
-.modal-row-val{font-size:13px;font-weight:650;color:var(--text);text-align:right}
-.modal-foot{padding:.9rem 1.15rem;border-top:1px solid var(--border)}
-.btn-close-full{width:100%;min-height:44px;padding:10px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer}
-.btn-close-full:hover{background:var(--surface2)}
-.chk{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
-.select-all-mobile{display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:.65rem}
-.pay-note{font-size:13px;color:var(--danger);margin:.95rem 0 .7rem}
-.pay-summary{display:none;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--border);margin-bottom:.75rem;font-size:13px;color:var(--text2)}
-.pay-summary.open{display:flex}
-.pay-summary b{color:var(--accent)}
-.pay-btn{width:100%;min-height:50px;padding:13px 16px;border-radius:12px;border:none;background:#15803d;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
-.pay-btn:hover{background:#166534}
-html.dark .pay-btn{background:#16a34a;color:#052e16}
-.pay-btn:disabled{opacity:.6;cursor:not-allowed}
-.bill-check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2)}
-.modal-box.pay-modal{max-width:960px}
-.pay-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;margin-bottom:1.15rem;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
-.pay-info .pi-lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
-.pay-info .pi-val{font-size:14px;font-weight:650;color:var(--text);line-height:1.35;word-break:break-word}
-.pay-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.15rem 0 1rem;border:1px solid var(--border);border-radius:12px}
-.pay-tbl{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed}
-.pay-tbl th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap}
-.pay-tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px;color:var(--text)}
-.pay-tbl tr:last-child td{border-bottom:none}
-.pay-tbl th:nth-child(1){width:22%}
-.pay-tbl th:nth-child(2),.pay-tbl th:nth-child(3){width:12%}
-.pay-tbl th:nth-child(4){width:9%;text-align:center}
-.pay-tbl th:nth-child(5),.pay-tbl th:nth-child(6){width:14%;text-align:right}
-.pay-tbl th:nth-child(7){width:17%;text-align:right}
-.pay-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pay-tbl td.cicil{text-align:center}
-.pay-tbl td.bayar-col{text-align:right}
-.pay-cell.bayar-input{width:100%;max-width:140px;min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--text);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;margin-left:auto;display:block;-moz-appearance:textfield}
-.pay-cell.bayar-input::-webkit-outer-spin-button,.pay-cell.bayar-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.pay-cell.bayar-input[readonly],.pay-cell.bayar-input:disabled{opacity:.9;cursor:default;border-color:var(--border2);background:var(--surface2)}
-.pay-cell.bayar-input:focus{outline:none;box-shadow:0 0 0 4px rgba(21,128,61,.12)}
-.pay-total{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--accent-soft);margin-bottom:1rem;font-size:14px;font-weight:700}
-.pay-actions{display:flex;gap:10px}
-.btn-ghost{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:14px;font-weight:600;cursor:pointer}
-.btn-ghost:hover{background:var(--surface2)}
-.btn-pay-confirm{flex:1.4;min-height:46px;border-radius:12px;border:none;background:#16a34a;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
-.btn-pay-confirm:hover{background:#15803d}
-.btn-pay-confirm:disabled{opacity:.65;cursor:not-allowed}
-html.dark .btn-pay-confirm{color:#052e16;background:#4ade80}
-html.dark .btn-pay-confirm:hover{background:#22c55e}
-.va-box{text-align:center;padding:.35rem 0 .2rem}
-.va-box h4{margin:0 0 .55rem;font-size:15px;font-weight:700}
-.va-number{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.35rem;font-weight:700;letter-spacing:.04em;color:var(--accent);word-break:break-all;margin:.2rem 0 .7rem}
-.va-meta{font-size:13px;color:var(--text2);margin:0 0 .35rem}
-.va-help{font-size:12px;color:var(--text3);line-height:1.5;margin:.85rem 0 0}
-.pay-input{width:118px;min-height:38px;padding:7px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:13px;text-align:right}
-.pay-input:disabled{opacity:.65;cursor:not-allowed}
-.pay-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px rgba(21,128,61,.12);background:var(--surface)}
-.badge-cicil{background:#ecf8ef;color:#15803d}
-html.dark .badge-cicil{background:#052e16;color:#86efac}
-.badge-no-cicil{background:#fff7ed;color:#c2410c}
-html.dark .badge-no-cicil{background:#431407;color:#fdba74}
-.badge-active{background:#ecf8ef;color:#15803d}
-html.dark .badge-active{background:#052e16;color:#86efac}
-.badge-inactive{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
-.ma-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1.15rem}
-.ma-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);text-align:left;cursor:pointer;transition:border .15s,background .15s,box-shadow .15s;color:var(--text);font:inherit}
-.ma-item:hover:not(.is-active){border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(21,128,61,.1)}
-.ma-item.is-active{border-color:var(--accent);cursor:default;box-shadow:0 0 0 3px rgba(21,128,61,.12)}
-.ma-item-main{min-width:0;flex:1}
-.ma-item-name{font-size:14px;font-weight:700;margin:0 0 2px;word-break:break-word}
-.ma-item-meta{font-size:12px;color:var(--text3);margin:0;word-break:break-word}
-.ma-item-right{display:flex;flex-direction:row;align-items:center;gap:8px;flex-shrink:0}
-.ma-del{width:34px;height:34px;border-radius:9px;border:1px solid #fecaca;background:transparent;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
-.ma-del:hover{background:#fef2f2}
-html.dark .ma-del{border-color:#7f1d1d;color:#f87171}
-html.dark .ma-del:hover{background:#450a0a}
-.ma-section-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:0 0 .75rem}
-.ma-error{display:none;margin:0 0 .85rem;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px}
-html.dark .ma-error{background:#450a0a;border-color:#7f1d1d;color:#fca5a5}
-.ma-error.open{display:block}
-.ma-success{display:none;margin:0 0 .85rem;padding:10px 12px;border-radius:10px;background:#ecf8ef;border:1px solid #bbf7d0;color:#15803d;font-size:13px}
-html.dark .ma-success{background:#052e16;border-color:#14532d;color:#86efac}
-.ma-success.open{display:block}
-.siswa-head{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:1.15rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.siswa-head .section-title{margin:0;padding:0;border:none}
-.bill-pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:1.5rem;padding-bottom:.5rem}
-.scroll-top{position:fixed;bottom:max(1.15rem,env(safe-area-inset-bottom));right:max(1rem,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(19,38,26,.12);z-index:20}
-.scroll-top:hover{background:var(--surface2)}
-.empty-note{text-align:center;padding:1.5rem 1rem;color:var(--text3);font-size:13px}
-.guide-card{overflow:hidden}
-.guide-layout{display:grid;grid-template-columns:1fr;gap:1.1rem}
-.guide-preview{position:relative;display:block;width:100%;border:none;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--surface2);border:1px solid var(--border);aspect-ratio:16/11;text-align:left}
-.guide-preview img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .35s ease}
-.guide-preview:hover img{transform:scale(1.03)}
-.guide-preview-overlay{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:linear-gradient(transparent,rgba(12,22,16,.72));color:#fff;font-size:13px;font-weight:700}
-.guide-copy h2{margin:0 0 .4rem;font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.3}
-.guide-copy p{margin:0 0 .9rem;font-size:13px;color:var(--text2);line-height:1.55}
-.guide-tips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.05rem;padding:0;list-style:none}
-.guide-tips li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text2)}
-.guide-tips li b{color:var(--accent);font-weight:700}
-.guide-actions{display:flex;flex-wrap:wrap;gap:8px}
-.btn-guide{min-height:44px;padding:10px 16px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
-.btn-guide:hover{background:var(--accent-h)}
-html.dark .btn-guide{color:#052e16}
-.btn-guide-ghost{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s}
-.btn-guide-ghost:hover{background:var(--surface2)}
-.guide-link{display:inline-flex;align-items:center;gap:6px;margin-top:.85rem;font-size:13px;font-weight:600;color:var(--accent);background:none;border:none;cursor:pointer;padding:0}
-.guide-link:hover{text-decoration:underline}
+.divider{border:none;border-top:1px solid var(--border);margin:1.35rem 0}
 .modal-box.panduan-modal{max-width:min(920px,100%);max-height:92vh}
 .panduan-body{padding:.85rem 1rem 1rem}
-.panduan-frame{border-radius:12px;border:1px solid var(--border);background:var(--surface2);overflow:auto;max-height:min(72vh,820px);-webkit-overflow-scrolling:touch}
+.panduan-frame{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);overflow:auto;max-height:min(72vh,820px);-webkit-overflow-scrolling:touch}
 .panduan-frame img{display:block;width:100%;height:auto}
 .panduan-note{margin:.75rem 0 0;font-size:12px;color:var(--text3);line-height:1.5;text-align:center}
-@media(min-width:900px){
-.wrap{padding:1.5rem 1.5rem 2.75rem;padding-left:max(1.5rem,env(safe-area-inset-left));padding-right:max(1.5rem,env(safe-area-inset-right))}
-.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem;align-items:end}
-.form-grid .field{margin-bottom:1rem}
-.student-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
-.card{padding:1.5rem 1.45rem}
-.guide-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.35rem;align-items:center}
-.guide-preview{aspect-ratio:4/3}
-}
-@media(max-width:720px){
-.tbl-wrap{display:none}
-.card-list{display:flex}
-.select-all-mobile{display:flex}
-.pay-actions{flex-direction:column}
-.pay-info{grid-template-columns:1fr 1fr}
-}
-@media(max-width:520px){
-.wrap{padding-top:1rem}
-.brand-logo{height:42px;max-width:170px}
-h1{font-size:1.15rem}
-.theme-label{display:none}
-.theme-btn,.install-btn{padding:0;width:44px}
-.card{padding:1.1rem .95rem;border-radius:16px}
-.student-grid{gap:.55rem}
-.sf{padding:10px}
-.sf p{font-size:13px}
-.tbl-title{font-size:14px;width:100%}
-.modal-bg{align-items:flex-end;padding:0}
-.modal-box{max-width:none;border-radius:18px 18px 0 0;max-height:90vh}
-}
+@media(min-width:960px){.student-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}}
+/* Sticky topbar: jangan menimpa konten saat scroll */
+html{scroll-padding-top:5.5rem}
+.app-shell > .topbar{position:sticky;top:max(.5rem,env(safe-area-inset-top));z-index:30}
+.app-body{padding-top:.15rem}
+.app-shell.is-guest .app-body{scroll-margin-top:5.5rem}
+.app-shell.is-guest .login-panel{scroll-margin-top:5.75rem}
 </style>
 </head>
 <body>
 @php $viewOnly = false; @endphp
-<div class="page-bg"></div>
-<div class="wrap">
-  <div class="topbar">
+<div class="page-bg" aria-hidden="true">
+  <svg class="ornament-swoosh" viewBox="0 0 240 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12 98C48 28 128 38 228 72" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <path d="M36 112C72 68 152 78 212 108" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" opacity=".35"/>
+  </svg>
+  <span class="ornament-dot" aria-hidden="true"></span>
+  <span class="ornament-arc" aria-hidden="true"></span>
+  <span class="ornament-arc ornament-arc--2" aria-hidden="true"></span>
+</div>
+@php $isLoggedIn = isset($result) && !empty($result['status']); @endphp
+<div class="app-shell has-guide {{ $isLoggedIn ? '' : 'is-guest' }}">
+  <header class="topbar">
     <div class="brand-wrap">
       <img src="{{ asset('bintang-juara.png') }}" alt="Sekolah Islam Bintang Juara" class="brand-logo">
-      <div>
-        <div class="brand">Sekolah Islam Bintang Juara</div>
-        <p class="brand-loc">Kota Semarang, Prov. Jawa Tengah</p>
-        <h1>Cek tagihan</h1>
+      <div class="brand-text">
+        <p class="brand-kicker"><span class="brand-dot" aria-hidden="true"></span> Portal pembayaran</p>
+        <p class="brand-name">Sekolah Islam Bintang Juara</p>
+        <p class="brand-tagline">Kota Semarang, Prov. Jawa Tengah · Cek &amp; bayar tagihan</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" type="button" aria-label="Ubah tema">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" type="button" aria-label="Ubah tema">
         <svg id="themeIcon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         <span class="theme-label" id="themeLabel">Mode gelap</span>
       </button>
-      <button class="install-btn" id="installBtn" type="button" aria-label="Install aplikasi" title="Install aplikasi">
+      <button class="icon-btn accent" id="installBtn" type="button" aria-label="Install aplikasi" title="Install aplikasi">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         <span class="theme-label">Install</span>
       </button>
     </div>
-  </div>
-
-  <div class="card" id="akunCard" @if(isset($result) && !empty($result['status'])) hidden @endif>
+  </header>
+  <div class="app-body">
+    <div class="app-main">
+  <div class="card panel login-panel" id="akunCard" @if(isset($result) && !empty($result['status'])) hidden @endif>
     <form method="POST" action="/" id="billForm">
       @csrf
-      <div class="section-title">Informasi akun</div>
-      <div class="form-grid">
+      <div class="login-intro">
+        <p class="login-eyebrow">Akses tagihan</p>
+        <h2 class="login-title">Informasi akun</h2>
+        <p class="login-lede">Masukkan nomor Virtual Account (prefix <strong>797783</strong>) dan password untuk melihat serta membayar tagihan.</p>
+      </div>
+      <div class="login-fields form-grid">
         <div class="field">
           <label>Nomor VA <em>*</em></label>
           <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="797783xxxxxxxxxx" value="{{ old('no_cust', $va ?? '') }}" required>
@@ -372,15 +185,19 @@ h1{font-size:1.15rem}
         </div>
       </div>
       @endif
-      <button type="submit" name="submit" class="submit-btn">
+      <button type="submit" name="submit" class="submit-btn" id="btnCekTagihan">
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         Cek tagihan
       </button>
     </form>
-    <button type="button" class="guide-link" onclick="openPanduanModal()">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-      Lihat panduan pembayaran VA
-    </button>
+    <div class="mobile-guide">
+      <p class="ctrl-label" style="margin:0 0 .65rem">Panduan pembayaran</p>
+      <div class="aside-links">
+        <a class="ui-btn ui-btn-secondary ui-btn-block" href="{{ asset('Booklet_Panduan_Bayar.pdf') }}" target="_blank" rel="noopener noreferrer">Unduh booklet PDF</a>
+        <a class="ui-btn ui-btn-secondary ui-btn-block" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener noreferrer">Buka gambar panduan</a>
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-block" onclick="openPanduanModal()">Lihat panduan</button>
+      </div>
+    </div>
 
     @if(session('error'))
     <script>
@@ -390,9 +207,9 @@ h1{font-size:1.15rem}
         icon: 'error',
         title: 'Gagal',
         text: @json(session('error')),
-        confirmButtonColor: '#15803d',
-        background: dark ? '#15241b' : '#fff',
-        color: dark ? '#eef6f0' : '#13261a'
+        confirmButtonColor: '#0B7EB8',
+        background: dark ? '#15202a' : '#fff',
+        color: dark ? '#e8f2f8' : '#0a1f2e'
       });
     });
     </script>
@@ -407,8 +224,8 @@ h1{font-size:1.15rem}
         text: @json(session('success')),
         timer: 2000,
         showConfirmButton: false,
-        background: dark ? '#15241b' : '#fff',
-        color: dark ? '#eef6f0' : '#13261a'
+        background: dark ? '#15202a' : '#fff',
+        color: dark ? '#e8f2f8' : '#0a1f2e'
       });
     });
     </script>
@@ -748,39 +565,31 @@ h1{font-size:1.15rem}
     @endif
   @endif
 
-  <div class="card guide-card" id="panduanCard">
-    <div class="section-title">Panduan pembayaran</div>
-    <div class="guide-layout">
-      <button type="button" class="guide-preview" onclick="openPanduanModal()" aria-label="Perbesar panduan pembayaran">
-        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
-        <span class="guide-preview-overlay">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-          Perbesar panduan
-        </span>
-      </button>
-      <div class="guide-copy">
-        <h2>Cara bayar Virtual Account</h2>
-        <p>Panduan pembayaran tagihan Sekolah Islam Bintang Juara via mobile banking, ATM bank lain, atau e-wallet.</p>
-        <ul class="guide-tips">
-          <li>Bank tujuan: <b>Muamalat</b></li>
-          <li>Prefix VA: <b>797783</b></li>
-          <li>Tambah biaya: <b>Rp 2.000</b></li>
-        </ul>
-        <div class="guide-actions">
-          <button type="button" class="btn-guide" onclick="openPanduanModal()">
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-            Lihat panduan
-          </button>
-          <a class="btn-guide-ghost" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            Buka tab baru
+      <div class="footer">Copyright {{ date('Y') }} Sekolah Islam Bintang Juara</div>
+    </div>
+    <aside class="app-aside">
+      <div class="card panel aside-card">
+        <div class="aside-head">
+          <p class="aside-eyebrow">Bantuan</p>
+          <h2>Panduan pembayaran</h2>
+        </div>
+        <div class="aside-body">
+          <a href="#" class="aside-guide" onclick="event.preventDefault();openPanduanModal()" aria-label="Perbesar panduan pembayaran">
+            <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account" loading="lazy" decoding="async">
           </a>
+          <p>Cara bayar tagihan via mobile banking, ATM bank lain, atau e-wallet (Bank Muamalat).</p>
+          <div class="aside-links">
+            <a class="ui-btn ui-btn-primary ui-btn-block" href="{{ asset('Booklet_Panduan_Bayar.pdf') }}" target="_blank" rel="noopener noreferrer">Unduh booklet PDF</a>
+            <a class="ui-btn ui-btn-secondary ui-btn-block" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener noreferrer">Buka gambar panduan</a>
+          </div>
+          <div class="aside-meta">
+            <strong>Tips pembayaran</strong>
+            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b> · Tambah biaya admin <b>Rp 2.000</b> pada nominal tagihan.
+          </div>
         </div>
       </div>
-    </div>
+    </aside>
   </div>
-
-  <div class="footer">© {{ date('Y') }} Sekolah Islam Bintang Juara. All rights reserved.</div>
 </div>
 
 <div id="detailModal" class="modal-bg">
@@ -859,7 +668,7 @@ h1{font-size:1.15rem}
       <p class="panduan-note">Pastikan menambah biaya admin <b>Rp 2.000</b> pada nominal tagihan. Prefix VA: <b>797783</b>.</p>
     </div>
     <div class="modal-foot" style="display:flex;flex-wrap:wrap;gap:8px">
-      <a class="btn-guide" style="flex:1;text-decoration:none" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
+      <a class="ui-btn ui-btn-primary" style="flex:1;text-decoration:none" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
         Buka penuh
       </a>
@@ -1778,9 +1587,9 @@ document.addEventListener('input', e => {
 function swalTheme() {
   const dark = document.documentElement.classList.contains('dark');
   return {
-    confirmButtonColor: '#15803d',
-    background: dark ? '#15241b' : '#fff',
-    color: dark ? '#eef6f0' : '#13261a'
+    confirmButtonColor: '#0B7EB8',
+    background: dark ? '#15202a' : '#fff',
+    color: dark ? '#e8f2f8' : '#0a1f2e'
   };
 }
 
