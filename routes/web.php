@@ -13,6 +13,13 @@ Route::get('/', function () {
         ->header('Pragma', 'no-cache');
 });
 
+// Temporary deploy check — hapus setelah nginx vhost terverifikasi
+Route::get('/ping-bintang-juara', function () {
+    return response()
+        ->view('ping-bintang-juara')
+        ->header('Cache-Control', 'no-store');
+});
+
 Route::post('/logout', [TagihanController::class, 'logout'])->name('logout');
 
 Route::get('/dua', function () {
