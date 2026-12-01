@@ -107,6 +107,8 @@ html.dark .amt-kredit{color:#4DB8E8}
 .panduan-frame{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);overflow:auto;max-height:min(72vh,820px);-webkit-overflow-scrolling:touch}
 .panduan-frame img{display:block;width:100%;height:auto}
 .panduan-note{margin:.75rem 0 0;font-size:12px;color:var(--text3);line-height:1.5;text-align:center}
+.aside-guide{max-height:none}
+.aside-guide img{height:auto;max-height:280px;object-fit:contain;object-position:center top;background:var(--surface2)}
 @media(min-width:960px){.student-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}}
 /* Sticky topbar: jangan menimpa konten saat scroll */
 html{scroll-padding-top:5.5rem}
@@ -575,7 +577,7 @@ html{scroll-padding-top:5.5rem}
         </div>
         <div class="aside-body">
           <a href="#" class="aside-guide" onclick="event.preventDefault();openPanduanModal()" aria-label="Perbesar panduan pembayaran">
-            <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account" loading="lazy" decoding="async">
+            <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}?v=bj1" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
           </a>
           <p>Cara bayar tagihan via mobile banking, ATM bank lain, atau e-wallet (Bank Muamalat).</p>
           <div class="aside-links">
@@ -584,7 +586,7 @@ html{scroll-padding-top:5.5rem}
           </div>
           <div class="aside-meta">
             <strong>Tips pembayaran</strong>
-            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b> · Tambah biaya admin <b>Rp 2.000</b> pada nominal tagihan.
+            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b> · Biaya admin <b>Rp 2.000</b> dibebankan yayasan (tidak perlu ditambahkan ke nominal).
           </div>
         </div>
       </div>
@@ -663,9 +665,9 @@ html{scroll-padding-top:5.5rem}
     </div>
     <div class="panduan-body">
       <div class="panduan-frame">
-        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
+        <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}?v=bj1" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
       </div>
-      <p class="panduan-note">Pastikan menambah biaya admin <b>Rp 2.000</b> pada nominal tagihan. Prefix VA: <b>797783</b>.</p>
+      <p class="panduan-note">Biaya admin <b>Rp 2.000</b> dibebankan yayasan — bayar sesuai nominal tagihan saja. Prefix VA: <b>797783</b>.</p>
     </div>
     <div class="modal-foot" style="display:flex;flex-wrap:wrap;gap:8px">
       <a class="ui-btn ui-btn-primary" style="flex:1;text-decoration:none" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
