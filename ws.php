@@ -753,4 +753,118 @@ class Tagihan
 
         return ((int) $value === 1) ? 1 : 0;
     }
+
+    /**
+     * Bayar tagihan dari saldo VA (tanpa generate VA dinamis).
+     * Memakai fungsi MySQL BuilderPaymentBill(aa, nominal) — sama seperti SiKeu FIDBANK 1140002.
+     *
+     * Di index.php WS remote, daftarkan:
+     *   if ($path === 'bayar-saldo') { ... $tagihan->bayarSaldo(...); }
+     */
+    public function bayarSaldo($custid, $nocust, $namacust, $items)
+    {
+        $this->logVa('bayarSaldo start', [
+            'custid' => $custid,
+            'nocust' => $nocust,
+            'namacust' => $namacust,
+            'items' => $items,
+        ]);
+
+        if ($custid === '' || $custid === null) {
+            return ['status' => false, 'message' => 'CUSTID wajib diisi'];
+        }
+
+        if (!is_array($items) || !count($items)) {
+            return ['status' => false, 'message' => 'Tagihan yang dipilih tidak valid'];
+        }
+
+        $pairs = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $aa = (int) ($item['AA'] ?? $item['aa'] ?? 0);
+            $amount = (int) ($item['amount'] ?? $item['billam'] ?? 0);
+            if ($aa > 0 && $amount > 0) {
+                $pairs[] = ['aa' => $aa, 'amount' => $amount];
+            }
+        }
+
+        if (empty($pairs)) {
+            return ['status' => false, 'message' => 'Tagihan yang dipilih tidak valid'];
+        }
+
+        $total = 0;
+        $paid = [];
+        foreach ($pairs as $pair) {
+            $result = $this->callBuilderPaymentBill($pair['aa'], $pair['amount']);
+            if ($result !== 'OK') {
+                $this->logVa('bayarSaldo BuilderPaymentBill failed', [
+                    'aa' => $pair['aa'],
+                    'amount' => $pair['amount'],
+                    'result' => $result,
+                    'paid_so_far' => $paid,
+                ]);
+
+                return [
+                    'status' => false,
+                    'message' => $this->mapBuilderPaymentMessage($result),
+                    'data' => [
+                        'failed_aa' => $pair['aa'],
+                        'paid' => $paid,
+                    ],
+                ];
+            }
+            $total += $pair['amount'];
+            $paid[] = $pair;
+        }
+
+        $this->logVa('bayarSaldo ok', [
+            'custid' => $custid,
+            'nocust' => $nocust,
+            'total' => $total,
+            'paid' => $paid,
+        ]);
+
+        return [
+            'status' => true,
+            'message' => 'Pembayaran dari saldo berhasil',
+            'data' => [
+                'total' => $total,
+                'items' => $paid,
+            ],
+        ];
+    }
+
+    private function callBuilderPaymentBill($aa, $amount)
+    {
+        try {
+            $stmt = $this->db->prepare('SELECT BuilderPaymentBill(?, ?) AS builder_result');
+            $stmt->execute([(int) $aa, (int) $amount]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return trim((string) ($row['builder_result'] ?? $row['BUILDER_RESULT'] ?? ''));
+        } catch (Exception $e) {
+            $this->logVa('BuilderPaymentBill exception', ['error' => $e->getMessage(), 'aa' => $aa, 'amount' => $amount]);
+            return '';
+        }
+    }
+
+    private function mapBuilderPaymentMessage($result)
+    {
+        $result = trim((string) $result);
+        if ($result === 'NOMINAL_SALAH_TAGIHAN_TIDAK_BOLEH_DICICIL') {
+            return 'Nominal pembayaran salah. Tagihan ini tidak boleh dicicil — harus dibayar lunas.';
+        }
+        if ($result === 'MELEBIHI_TAGIHAN') {
+            return 'Nominal pembayaran melebihi sisa tagihan.';
+        }
+        if ($result === 'SALDO_TIDAK_CUKUP' || stripos($result, 'SALDO') !== false) {
+            return 'Saldo VA tidak cukup untuk membayar tagihan ini.';
+        }
+        if ($result === '') {
+            return 'Pembayaran gagal diproses oleh sistem (tidak ada respons dari database).';
+        }
+
+        return 'Pembayaran gagal diproses oleh sistem ('.$result.').';
+    }
 }

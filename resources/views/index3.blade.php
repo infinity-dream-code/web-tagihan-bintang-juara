@@ -272,80 +272,6 @@ html{scroll-padding-top:5.5rem}
           <div class="sf"><label>Jenjang</label><p>{{ $result['data']['jenjang'] ?? '-' }}</p></div>
         </div>
 
-        @php
-          $mutasiRows = $result['data']['mutasi'] ?? [];
-          $mutasiDebet = (int) ($result['data']['mutasi_total_debet'] ?? 0);
-          $mutasiKredit = (int) ($result['data']['mutasi_total_kredit'] ?? 0);
-        @endphp
-        <div class="divider"></div>
-        <div class="tbl-bar" style="align-items:flex-end">
-          <div>
-            <div class="tbl-title">Riwayat debet saldo</div>
-            <p class="tbl-info" style="margin-top:4px">Pantau pendebetan yang dilakukan siswa. Total debet <b class="amt-debet">Rp {{ number_format($mutasiDebet, 0, ',', '.') }}</b> · Kredit <b class="amt-kredit">Rp {{ number_format($mutasiKredit, 0, ',', '.') }}</b></p>
-          </div>
-          <div class="tbl-controls">
-            <select id="mutasiPerPage" onchange="changeMutasiPerPage()" aria-label="Jumlah data">
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-            <button class="btn-showall" type="button" onclick="showAllMutasi()">Tampilkan semua</button>
-          </div>
-        </div>
-        <div id="mutasiInfo" class="tbl-info" style="margin-bottom:.75rem"></div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Tanggal</th>
-                <th>Keterangan</th>
-                <th>Ref</th>
-                <th>Debet</th>
-                <th>Kredit</th>
-              </tr>
-            </thead>
-            <tbody id="mutasiTableBody">
-              @forelse($mutasiRows as $i => $row)
-              <tr data-index="{{ $i }}">
-                <td>{{ $i+1 }}</td>
-                <td>{{ !empty($row['trxdate']) ? \Carbon\Carbon::parse($row['trxdate'])->format('d M Y H:i') : '-' }}</td>
-                <td>{{ $row['keterangan'] ?: ($row['metode'] ?: '-') }}</td>
-                <td>{{ $row['noref'] ?: ($row['transno'] ?: '-') }}</td>
-                <td class="{{ (int)($row['debet'] ?? 0) > 0 ? 'amt-debet' : '' }}">{{ (int)($row['debet'] ?? 0) > 0 ? 'Rp '.number_format((int)$row['debet'], 0, ',', '.') : '-' }}</td>
-                <td class="{{ (int)($row['kredit'] ?? 0) > 0 ? 'amt-kredit' : '' }}">{{ (int)($row['kredit'] ?? 0) > 0 ? 'Rp '.number_format((int)$row['kredit'], 0, ',', '.') : '-' }}</td>
-              </tr>
-              @empty
-              <tr><td colspan="6" class="empty-note">Belum ada mutasi saldo</td></tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
-        <div class="card-list" id="mutasiCardList">
-          @forelse($mutasiRows as $i => $row)
-          <article class="bill-card" data-index="{{ $i }}">
-            <div class="bill-card-top">
-              <span class="badge {{ (int)($row['debet'] ?? 0) > 0 ? 'badge-unpaid' : 'badge-paid' }}">{{ (int)($row['debet'] ?? 0) > 0 ? 'Debet' : 'Kredit' }}</span>
-              <span class="bill-meta">{{ !empty($row['trxdate']) ? \Carbon\Carbon::parse($row['trxdate'])->format('d M Y') : '-' }}</span>
-            </div>
-            <h3>{{ $row['keterangan'] ?: ($row['metode'] ?: '-') }}</h3>
-            <p class="bill-amount {{ (int)($row['debet'] ?? 0) > 0 ? 'amt-debet' : 'amt-kredit' }}">
-              {{ (int)($row['debet'] ?? 0) > 0
-                ? 'Rp '.number_format((int)$row['debet'], 0, ',', '.')
-                : 'Rp '.number_format((int)($row['kredit'] ?? 0), 0, ',', '.') }}
-            </p>
-            <div class="bill-meta">
-              <span>{{ $row['metode'] ?: '-' }}</span>
-              <span>Ref {{ $row['noref'] ?: ($row['transno'] ?: '-') }}</span>
-            </div>
-          </article>
-          @empty
-          <div class="empty-note">Belum ada mutasi saldo</div>
-          @endforelse
-        </div>
-        <div id="mutasiPagination" class="pagination"></div>
-
         <div class="divider"></div>
 
         <div class="tbl-bar" style="align-items:flex-end">
@@ -586,7 +512,7 @@ html{scroll-padding-top:5.5rem}
           </div>
           <div class="aside-meta">
             <strong>Tips pembayaran</strong>
-            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b> · Biaya admin <b>Rp 2.000</b> dibebankan yayasan (tidak perlu ditambahkan ke nominal).
+            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b>. Simpan bukti transfer sampai status tagihan berubah menjadi lunas.
           </div>
         </div>
       </div>
@@ -667,7 +593,7 @@ html{scroll-padding-top:5.5rem}
       <div class="panduan-frame">
         <img src="{{ asset('Gambar_Panduan_Bayar.jpeg') }}?v=bj1" alt="Panduan pembayaran Virtual Account Sekolah Islam Bintang Juara" loading="lazy" decoding="async">
       </div>
-      <p class="panduan-note">Biaya admin <b>Rp 2.000</b> dibebankan yayasan — bayar sesuai nominal tagihan saja. Prefix VA: <b>797783</b>.</p>
+      <p class="panduan-note">Bayar sesuai nominal tagihan. Prefix VA: <b>797783</b>.</p>
     </div>
     <div class="modal-foot" style="display:flex;flex-wrap:wrap;gap:8px">
       <a class="ui-btn ui-btn-primary" style="flex:1;text-decoration:none" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener">
@@ -1035,6 +961,8 @@ function changeLunasPerPage() { lunasPerPageVal = parseInt(document.getElementBy
 function showAllTagihan() { tagihanAll = true; initTagihanPagination(); }
 function showAllLunas() { lunasAll = true; initLunasPagination(); }
 function initMutasiPagination() {
+  // Riwayat debet saldo disembunyikan sesuai revisi testing.
+  if (!document.getElementById('mutasiTableBody')) return;
   const rows = getRows('mutasiTableBody');
   if (rows.length) paginateRows(rows, mutasiPage, mutasiPerPageVal, mutasiAll, 'mutasiInfo', (tp, tr) => renderPagination('mutasiPagination', tp, tr, mutasiAll, () => mutasiPage, 'goToMutasiPage'), 'mutasiTableBody');
 }
@@ -1158,7 +1086,8 @@ const siswaBayar = {
   saldo: @json($result['data']['saldo'] ?? 0)
 };
 const viewOnly = @json($viewOnly);
-const generateVaUrl = @json(route('generate-va'));
+const bayarSaldoUrl = @json(route('bayar-saldo'));
+const generateVaUrl = @json(route('generate-va')); // legacy, tidak dipakai untuk bayar
 const multiAkunTambahUrl = @json(route('multi-akun.tambah'));
 const multiAkunHapusUrl = @json(route('multi-akun.hapus'));
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -1647,11 +1576,14 @@ function showPaymentModal() {
     </tr>`;
   });
 
+  const saldo = parseInt(siswaBayar.saldo, 10) || 0;
+  const kurangSaldo = total > saldo;
+
   document.getElementById('paymentBody').innerHTML = `
     <div class="pay-info">
       <div><span class="pi-lbl">Nama</span><div class="pi-val">${esc(siswaBayar.nama) || '-'}</div></div>
       <div><span class="pi-lbl">Kelas</span><div class="pi-val">${esc(siswaBayar.kelas) || '-'}</div></div>
-      <div><span class="pi-lbl">Kelompok</span><div class="pi-val">${esc(siswaBayar.kelompok) || '-'}</div></div>
+      <div><span class="pi-lbl">Saldo VA</span><div class="pi-val">${formatRp(saldo)}</div></div>
       <div><span class="pi-lbl">Nomor VA</span><div class="pi-val">${esc(formatNovaDisplay(siswaBayar.va_number || siswaBayar.no_cust)) || '-'}</div></div>
     </div>
     <div class="pay-tbl-wrap">
@@ -1671,12 +1603,13 @@ function showPaymentModal() {
       </table>
     </div>
     <div class="pay-total"><span>Total pembayaran</span><span id="modalPayTotal">${formatRp(total)}</span></div>
+    ${kurangSaldo ? `<p class="pay-note">Saldo VA tidak cukup. Top up dulu ke nomor VA di atas, lalu coba bayar lagi.</p>` : `<p class="va-help" style="margin:0 0 .75rem">Pembayaran dipotong langsung dari saldo VA. Tidak membuat nomor VA baru.</p>`}
     <div id="vaResult"></div>`;
 
   document.getElementById('paymentFoot').innerHTML = `
     <div class="pay-actions" id="payActions">
       <button type="button" class="btn-ghost" onclick="closePaymentModal()">Tutup</button>
-      <button type="button" class="btn-pay-confirm" id="btnBuatVa" onclick="prosesPembayaran()">+ Buat Nomor VA</button>
+      <button type="button" class="btn-pay-confirm" id="btnBayarSaldo" onclick="prosesPembayaran()" ${kurangSaldo ? 'disabled' : ''}>Bayar dari saldo</button>
     </div>`;
 
   document.querySelectorAll('.modal-bayar-input').forEach(inp => {
@@ -1704,7 +1637,7 @@ async function prosesPembayaran() {
     return;
   }
   const selected = getSelectedTagihan();
-  const btn = document.getElementById('btnBuatVa');
+  const btn = document.getElementById('btnBayarSaldo');
   if (!selected.length) {
     Swal.fire({ icon: 'warning', title: 'Belum ada tagihan', text: 'Pilih minimal satu tagihan untuk dibayar.', ...swalTheme() });
     return;
@@ -1719,16 +1652,24 @@ async function prosesPembayaran() {
     }
   }
 
-  const items = selected.map(i => ({ AA: i.AA, amount: parseInt(i.bayar, 10) }));
-  const ids = items.map(i => i.AA);
-  const amounts = items.map(i => i.amount);
-  const total = amounts.reduce((s, n) => s + n, 0);
-  const nocust = siswaBayar.no_cust || siswaBayar.num2nd || '';
+  const items = selected.map(i => ({
+    AA: i.AA,
+    amount: parseInt(i.bayar, 10),
+    billcd: i.BILLCD || i.billcd || '',
+    nama_tagihan: i.nama_tagihan || ''
+  }));
+  const total = items.reduce((s, i) => s + i.amount, 0);
+  const saldo = parseInt(siswaBayar.saldo, 10) || 0;
+  if (total > saldo) {
+    Swal.fire({ icon: 'warning', title: 'Saldo tidak cukup', text: 'Saldo VA kurang dari total pembayaran. Silakan top up terlebih dahulu.', ...swalTheme() });
+    return;
+  }
 
+  const nocust = siswaBayar.no_cust || siswaBayar.num2nd || '';
   if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
 
   try {
-    const res = await fetch(generateVaUrl, {
+    const res = await fetch(bayarSaldoUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1739,49 +1680,32 @@ async function prosesPembayaran() {
         custid: siswaBayar.id,
         nocust: nocust,
         namacust: siswaBayar.nama,
-        array_tagihan: ids.join(','),
-        billam: amounts.join(','),
         total: total,
         items: items
       })
     });
 
-    console.log('generate-va request', {
-      custid: siswaBayar.id,
-      nocust,
-      namacust: siswaBayar.nama,
-      array_tagihan: ids.join(','),
-      amounts,
-      total,
-      siswaBayar
-    });
-
-    const data = await res.json();
-    console.log('generate-va response', res.status, data);
-    const rawVa = data?.data?.va_number ?? data?.va_number;
-    const vaOk = rawVa !== false && rawVa !== null && rawVa !== undefined && String(rawVa) !== 'false' && String(rawVa).trim() !== '';
-    const va = (data?.status && vaOk) ? formatNovaDisplay(nocust || rawVa) : '';
-
-    if (data?.status && va && va !== '-') {
-      document.getElementById('vaResult').innerHTML = `
-        <div class="va-box">
-          <h4>Nomor Virtual Account</h4>
-          <div class="va-number" id="vaNumberText">${esc(va)}</div>
-          <button type="button" class="btn-copy" onclick="copyVa()">Salin nomor VA</button>
-          <p class="va-meta">Total: <b>${formatRp(total)}</b></p>
-          <p class="va-help">Bayar ke nomor VA di atas (prefix 797783).</p>
-        </div>`;
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.status) {
       const actions = document.getElementById('payActions');
       if (actions) {
         actions.innerHTML = `<button type="button" class="btn-ghost" onclick="closePaymentModal()">Tutup</button>`;
       }
-    } else {
-      Swal.fire({ icon: 'error', title: 'Gagal membuat VA', text: data?.message || 'Silakan coba lagi.', ...swalTheme() });
-      if (btn) { btn.disabled = false; btn.textContent = '+ Buat Nomor VA'; }
+      await Swal.fire({
+        icon: 'success',
+        title: 'Pembayaran berhasil',
+        text: data.message || ('Tagihan sebesar ' + formatRp(total) + ' berhasil dibayar dari saldo VA.'),
+        ...swalTheme()
+      });
+      window.location.reload();
+      return;
     }
+
+    Swal.fire({ icon: 'error', title: 'Gagal bayar', text: data?.message || 'Pembayaran dari saldo gagal. Silakan coba lagi.', ...swalTheme() });
+    if (btn) { btn.disabled = false; btn.textContent = 'Bayar dari saldo'; }
   } catch (err) {
     Swal.fire({ icon: 'error', title: 'Terjadi kesalahan', text: 'Gagal memproses pembayaran. Coba beberapa saat lagi.', ...swalTheme() });
-    if (btn) { btn.disabled = false; btn.textContent = '+ Buat Nomor VA'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Bayar dari saldo'; }
   }
 }
 

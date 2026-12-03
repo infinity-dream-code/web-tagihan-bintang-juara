@@ -741,6 +741,106 @@ class TagihanController extends Controller
         }
     }
 
+    public function bayarSaldo(Request $request)
+    {
+        $request->validate([
+            'custid' => 'required',
+            'nocust' => 'required|string',
+            'namacust' => 'required|string',
+        ]);
+
+        $pairs = [];
+        $items = $request->input('items');
+        if (is_array($items) && count($items)) {
+            foreach ($items as $item) {
+                $aa = (int) ($item['AA'] ?? $item['aa'] ?? 0);
+                $amount = (int) ($item['amount'] ?? $item['billam'] ?? 0);
+                if ($aa > 0 && $amount > 0) {
+                    $pairs[] = [
+                        'aa' => $aa,
+                        'amount' => $amount,
+                        'billcd' => (string) ($item['billcd'] ?? $item['BILLCD'] ?? ''),
+                    ];
+                }
+            }
+        }
+
+        if (empty($pairs)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Tagihan yang dipilih tidak valid',
+            ], 422);
+        }
+
+        $total = (int) collect($pairs)->sum('amount');
+        $nocust = self::normalizeVa($request->nocust);
+        $payload = [
+            'custid' => $request->custid,
+            'nocust' => $nocust,
+            'namacust' => $request->namacust,
+            'total' => $total,
+            'items' => $pairs,
+            'array_tagihan' => collect($pairs)->pluck('aa')->implode(','),
+            'billam' => collect($pairs)->pluck('amount')->implode(','),
+        ];
+
+        try {
+            $wsUrl = $this->wsUrl('bayar-saldo');
+            Log::info('WS bayar-saldo incoming', [
+                'url' => $wsUrl,
+                'payload' => $payload,
+            ]);
+
+            $response = Http::timeout(30)
+                ->withoutVerifying()
+                ->acceptJson()
+                ->asJson()
+                ->post($wsUrl, $payload);
+
+            if ($response->failed() || !is_array($response->json())) {
+                $formResponse = Http::timeout(30)
+                    ->withoutVerifying()
+                    ->asForm()
+                    ->post($wsUrl, $payload);
+                if ($formResponse->successful()) {
+                    $response = $formResponse;
+                }
+            }
+
+            Log::info('WS bayar-saldo response', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            $result = $response->json();
+            if (!is_array($result)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Gagal memproses pembayaran dari saldo',
+                ], 500);
+            }
+
+            if (!empty($result['status'])) {
+                return response()->json($result);
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => (string) ($result['message'] ?? 'Pembayaran dari saldo gagal'),
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error bayar-saldo', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Terjadi kesalahan saat membayar dari saldo',
+            ], 500);
+        }
+    }
+
     public function listTahunAkademik()
     {
         try {
