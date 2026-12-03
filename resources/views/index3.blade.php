@@ -510,10 +510,6 @@ html{scroll-padding-top:5.5rem}
             <a class="ui-btn ui-btn-primary ui-btn-block" href="{{ asset('Booklet_Panduan_Bayar.pdf') }}" target="_blank" rel="noopener noreferrer">Unduh booklet PDF</a>
             <a class="ui-btn ui-btn-secondary ui-btn-block" href="{{ asset('Gambar_Panduan_Bayar.jpeg') }}" target="_blank" rel="noopener noreferrer">Buka gambar panduan</a>
           </div>
-          <div class="aside-meta">
-            <strong>Tips pembayaran</strong>
-            Bank tujuan: <b>Muamalat</b> · Prefix VA: <b>797783</b>. Simpan bukti transfer sampai status tagihan berubah menjadi lunas.
-          </div>
         </div>
       </div>
     </aside>
