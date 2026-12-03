@@ -240,8 +240,9 @@ html{scroll-padding-top:5.5rem}
         <div class="siswa-head">
           <div class="section-title">Data siswa</div>
           <div class="tbl-controls">
-            <button type="button" class="btn-logout" id="btnLogout" onclick="logoutAkun()">Logout</button>
+            <button type="button" class="btn-showall" id="btnGantiPassword" onclick="openGantiPasswordModal()">Ganti password</button>
             <button type="button" class="btn-showall" id="btnMultiAkun" onclick="openMultiAkunModal()">Multi akun</button>
+            <button type="button" class="btn-logout" id="btnLogout" onclick="logoutAkun()">Logout</button>
           </div>
         </div>
         @php
@@ -688,6 +689,57 @@ html{scroll-padding-top:5.5rem}
   <input type="hidden" name="no_cust" id="maSwitchNoCust">
   <input type="hidden" name="academic_year" id="maSwitchYear" value="all">
 </form>
+
+<div id="gantiPasswordModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Ganti password</h3>
+      <button class="modal-x" onclick="closeGantiPasswordModal()" aria-label="Tutup" type="button">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="gpError" class="ma-error"></div>
+      <div id="gpSuccess" class="ma-success"></div>
+      <form id="gantiPasswordForm" onsubmit="return submitGantiPassword(event)" autocomplete="off">
+        @csrf
+        <div class="field">
+          <label>Password lama <em>*</em></label>
+          <div class="pw-wrap">
+            <input type="password" name="password_lama" id="gpPasswordLama" placeholder="Masukkan password lama" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-gp-toggle="gpPasswordLama" aria-label="Tampilkan password">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Password baru <em>*</em></label>
+          <div class="pw-wrap">
+            <input type="password" name="password_baru" id="gpPasswordBaru" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-gp-toggle="gpPasswordBaru" aria-label="Tampilkan password">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Konfirmasi password baru <em>*</em></label>
+          <div class="pw-wrap">
+            <input type="password" name="password_baru_confirmation" id="gpPasswordBaruConfirm" placeholder="Ulangi password baru" required minlength="6" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-gp-toggle="gpPasswordBaruConfirm" aria-label="Tampilkan password">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn" id="gpSubmitBtn">
+          Simpan password
+        </button>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-close-full" onclick="closeGantiPasswordModal()" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
 @endif
 
 <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display:none">
@@ -1058,6 +1110,7 @@ window.addEventListener('click', e => {
   if (e.target.id === 'detailModal') closeDetailModal();
   if (e.target.id === 'paymentModal') closePaymentModal();
   if (e.target.id === 'multiAkunModal') closeMultiAkunModal();
+  if (e.target.id === 'gantiPasswordModal') closeGantiPasswordModal();
   if (e.target.id === 'installModal') closeInstallModal();
   if (e.target.id === 'panduanModal') closePanduanModal();
 });
@@ -1083,11 +1136,132 @@ const siswaBayar = {
 };
 const viewOnly = @json($viewOnly);
 const bayarSaldoUrl = @json(route('bayar-saldo'));
+const gantiPasswordUrl = @json(route('ganti-password'));
 const generateVaUrl = @json(route('generate-va')); // legacy, tidak dipakai untuk bayar
 const multiAkunTambahUrl = @json(route('multi-akun.tambah'));
 const multiAkunHapusUrl = @json(route('multi-akun.hapus'));
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 let multiAkunAccounts = @json(isset($result) && !empty($result['status']) ? ($multiAccounts ?? []) : []);
+
+function clearGpMessages() {
+  const err = document.getElementById('gpError');
+  const ok = document.getElementById('gpSuccess');
+  if (err) { err.classList.remove('open'); err.textContent = ''; }
+  if (ok) { ok.classList.remove('open'); ok.textContent = ''; }
+}
+
+function showGpError(msg) {
+  const err = document.getElementById('gpError');
+  const ok = document.getElementById('gpSuccess');
+  if (ok) ok.classList.remove('open');
+  if (!err) return;
+  err.textContent = msg || 'Gagal mengganti password';
+  err.classList.add('open');
+}
+
+function showGpSuccess(msg) {
+  const err = document.getElementById('gpError');
+  const ok = document.getElementById('gpSuccess');
+  if (err) err.classList.remove('open');
+  if (!ok) return;
+  ok.textContent = msg || 'Password berhasil diganti';
+  ok.classList.add('open');
+}
+
+function openGantiPasswordModal() {
+  const modal = document.getElementById('gantiPasswordModal');
+  if (!modal) return;
+  clearGpMessages();
+  const form = document.getElementById('gantiPasswordForm');
+  if (form) form.reset();
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('gpPasswordLama')?.focus();
+}
+
+function closeGantiPasswordModal() {
+  const modal = document.getElementById('gantiPasswordModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  if (!document.querySelector('.modal-bg.open')) document.body.style.overflow = '';
+}
+
+document.querySelectorAll('[data-gp-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.getAttribute('data-gp-toggle'));
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+});
+
+async function submitGantiPassword(e) {
+  e.preventDefault();
+  clearGpMessages();
+  const btn = document.getElementById('gpSubmitBtn');
+  const passwordLama = document.getElementById('gpPasswordLama')?.value || '';
+  const passwordBaru = document.getElementById('gpPasswordBaru')?.value || '';
+  const passwordBaruConfirm = document.getElementById('gpPasswordBaruConfirm')?.value || '';
+  const noCust = String(siswaBayar.no_cust || siswaBayar.va_number || '').trim();
+
+  if (!passwordLama || !passwordBaru || !passwordBaruConfirm) {
+    showGpError('Lengkapi semua kolom password');
+    return false;
+  }
+  if (passwordBaru.length < 6) {
+    showGpError('Password baru minimal 6 karakter');
+    return false;
+  }
+  if (passwordBaru !== passwordBaruConfirm) {
+    showGpError('Konfirmasi password baru tidak cocok');
+    return false;
+  }
+  if (passwordBaru === passwordLama) {
+    showGpError('Password baru harus berbeda dari password lama');
+    return false;
+  }
+  if (!noCust) {
+    showGpError('Nomor VA tidak ditemukan. Silakan login ulang.');
+    return false;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '.7';
+  }
+
+  try {
+    const res = await fetch(gantiPasswordUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({
+        no_cust: noCust,
+        password_lama: passwordLama,
+        password_baru: passwordBaru,
+        password_baru_confirmation: passwordBaruConfirm
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.status) {
+      showGpError(data.message || 'Gagal mengganti password');
+      return false;
+    }
+    document.getElementById('gantiPasswordForm')?.reset();
+    showGpSuccess(data.message || 'Password berhasil diganti');
+  } catch (err) {
+    showGpError('Terjadi kesalahan jaringan');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '';
+    }
+  }
+  return false;
+}
 
 function openMultiAkunModal() {
   const modal = document.getElementById('multiAkunModal');

@@ -80,6 +80,7 @@ Route::post('/cek-tagihan', function (Request $request) {
 Route::post('/generate-va', [TagihanController::class, 'buatVA'])->name('generate-va');
 Route::post('/bayar-saldo', [TagihanController::class, 'bayarSaldo'])->name('bayar-saldo');
 Route::post('/pembayaran/bayar-saldo', [TagihanController::class, 'bayarSaldo'])->name('pembayaran.bayar-saldo');
+Route::post('/ganti-password', [TagihanController::class, 'gantiPassword'])->name('ganti-password');
 
 Route::post('/dua', [TagihanController::class, 'cek'])->name('tagihan.cek');
 

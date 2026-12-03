@@ -841,6 +841,87 @@ class TagihanController extends Controller
         }
     }
 
+    public function gantiPassword(Request $request)
+    {
+        $request->validate([
+            'no_cust' => 'required|string',
+            'password_lama' => 'required|string',
+            'password_baru' => 'required|string|min:6|confirmed',
+        ], [
+            'password_baru.min' => 'Password baru minimal 6 karakter',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok',
+        ]);
+
+        $nocust = self::normalizeVa($request->no_cust);
+        $payload = [
+            'no_cust' => $nocust,
+            'nocust' => $nocust,
+            'password_lama' => $request->password_lama,
+            'password_baru' => $request->password_baru,
+            'password_lama_sha1' => sha1($request->password_lama),
+            'password_baru_sha1' => sha1($request->password_baru),
+        ];
+
+        try {
+            $wsUrl = $this->wsUrl('ganti-password');
+            Log::info('WS ganti-password incoming', [
+                'url' => $wsUrl,
+                'nocust' => $nocust,
+            ]);
+
+            $response = Http::timeout(30)
+                ->withoutVerifying()
+                ->acceptJson()
+                ->asJson()
+                ->post($wsUrl, $payload);
+
+            if ($response->failed() || ! is_array($response->json())) {
+                $formResponse = Http::timeout(30)
+                    ->withoutVerifying()
+                    ->asForm()
+                    ->post($wsUrl, $payload);
+                if ($formResponse->successful()) {
+                    $response = $formResponse;
+                }
+            }
+
+            Log::info('WS ganti-password response', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            $result = $response->json();
+            if (! is_array($result)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Gagal mengganti password',
+                ], 500);
+            }
+
+            if (! empty($result['status'])) {
+                return response()->json([
+                    'status' => true,
+                    'message' => (string) ($result['message'] ?? 'Password berhasil diganti'),
+                ]);
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => (string) ($result['message'] ?? 'Gagal mengganti password'),
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error ganti-password', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Terjadi kesalahan saat mengganti password',
+            ], 500);
+        }
+    }
+
     public function listTahunAkademik()
     {
         try {

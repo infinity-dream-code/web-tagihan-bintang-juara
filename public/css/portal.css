@@ -1441,7 +1441,7 @@ html.dark .btn-install-now:hover{
  .siswa-head{flex-direction:column;align-items:stretch}
  .siswa-head .tbl-controls{width:100%;display:flex;gap:8px}
  .siswa-head .btn-logout,.siswa-head .btn-showall,
- .siswa-head .ui-btn{flex:1}
+ .siswa-head .btn-ganti-pw,.siswa-head .ui-btn{flex:1}
  .bill-card{max-width:100%;overflow:hidden}
  .bill-amount{white-space:nowrap;font-size:13.5px}
  .bill-pay-row .pay-input{width:100%;max-width:100%;min-width:0}
